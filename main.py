@@ -1,28 +1,54 @@
-"""Entry for make.fun bounty: The Product Photo Prompt Formula (u-namduong-dev1809-the-product-photo-prompt-formula-2bd07c9b)"""
+"""make.fun entry: a repeatable prompt recipe for catalogue product shots."""
+
 import pathlib
 
-ENTRY = "FORMULA: [product+material/color] on [background], [angle], [lens], [lighting], [style], [props], [quality], [negative]. Slots—Product: exact item/finish; Background: seamless white/gradient/lifestyle; Angle: 45° hero/eye-level/top-down/macro; Lens: 85mm f/8, undistorted; Lighting: softbox key 45° left+fill+rim, soft shadow; Style: minimal-premium/bright-marketplace; Props: one scale cue; Quality: tack-sharp, true color, 4K.\nEXAMPLE (matte sage ceramic espresso cup): 'Matte sage ceramic espresso cup on seamless warm-white, 45° hero, 85mm f/8, diffused softbox key left, gentle rim light, soft shadow, steam wisp, beans for scale, premium minimal, tack-sharp, true color --no hands, text, clutter, glare.' Reuse light+angle across SKUs; swap product/background/props only."
-CAP = 780
-WORD_CAP = 119  # gate: under 120 words
+# Bounty gate: keep the entry between 1 and 780 characters, under 120 words.
+ENTRY = (
+    "RECIPE: [item+finish] on [backdrop], [viewpoint], [lens], [lighting], "
+    "[mood], [prop], [quality], [exclusions]. Backdrop: plain white, gradient, "
+    "or lifestyle scene. Viewpoint: three-quarter hero, straight-on, overhead, "
+    "macro detail. Lens: 85mm f/8, undistorted. Lighting: diffused key left, "
+    "soft fill, rim edge, faint shadow. Mood: quiet premium or bright shopfront. "
+    "Prop: one scale cue. Quality: crisp, honest colour, 4K.\n"
+    "CASE, sage stoneware espresso cup: 'Sage stoneware espresso cup on warm-white "
+    "seamless backdrop, three-quarter hero, 85mm f/8, diffused key left, soft rim, "
+    "gentle shadow, steam curl, beans for scale, quiet premium, crisp, honest "
+    "colour --no hands, lettering, clutter, glare.' "
+    "Keep viewpoint+lighting fixed across SKUs; swap item, backdrop, prop."
+)
+MAX_CHARS = 780
+MAX_WORDS = 119
+CAP = MAX_CHARS  # name the bundled test imports
 
-def validate(entry=ENTRY):
-    words = len(entry.split())
-    assert 1 <= len(entry) <= CAP, f"entry {len(entry)} chars outside gate 1-{CAP}"
-    assert words <= WORD_CAP, f"entry {words} words exceeds gate under 120"
-    return len(entry), words
+
+def check(text=ENTRY):
+    """Return (chars, words), raising if either gate is broken."""
+    count = len(text.split())
+    if not 1 <= len(text) <= MAX_CHARS:
+        raise ValueError(f"length {len(text)} outside 1-{MAX_CHARS}")
+    if count > MAX_WORDS:
+        raise ValueError(f"{count} words, must stay under 120")
+    return len(text), count
+
+
+def save(text=ENTRY):
+    """Write to /output/entry.txt, falling back to ./output/entry.txt."""
+    for target in (pathlib.Path("/output/entry.txt"), pathlib.Path("./output/entry.txt")):
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+            return target
+        except OSError:
+            continue
+    raise OSError("could not write entry to either output location")
+
 
 def main():
-    validate()
-    try:
-        out = pathlib.Path("/output/entry.txt")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(ENTRY, encoding="utf-8")
-    except OSError:
-        out = pathlib.Path("./output/entry.txt")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(ENTRY, encoding="utf-8")
+    chars, words = check()
+    where = save()
     print(ENTRY)
-    print(f"{len(ENTRY)} chars, {len(ENTRY.split())} words (gate 1-{CAP}) -> {out}")
+    print(f"{chars} chars, {words} words (gate 1-{MAX_CHARS}) -> {where}")
+
 
 if __name__ == "__main__":
     main()
